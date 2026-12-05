@@ -1,0 +1,24 @@
+# Architecture — Thinkvix AI
+
+## Stack
+Next.js App Router, React, TypeScript, Tailwind CSS, Lucide React; Node.js serverless Route Handlers on Vercel; Groq SDK (`openai/gpt-oss-20b`), Zod, Vitest. Free-tier hosting/provider only. No database.
+
+## Modules
+- `components/`: Explorer, Mentor, ConceptCard, Summary; root state-based navigation.
+- `lib/`: immutable concept notes, session reducer, shared fallback, validation and types.
+- `app/api/tutor/route.ts`: validated POST handler (Node.js runtime); `lib/server/`: server-only prompt, reference and Groq adapter. `app/page.tsx`: client workspace; `app/layout.tsx` and `app/globals.css`: shell and styles.
+- `tests/`: reducer, assessment, guardrails, fallback and API contract tests.
+- Optional service worker caches versioned static shell and required static assets only; never cache API or learner data.
+
+## Flow
+1. Controller consumes one turn per submission (including empty); locks concurrent submissions and ignores stale responses after reset.
+2. Explicit solution requests and unsafe/off-topic redirects follow the prescribed flow; normal attempts go to the secure API with bounded run context.
+3. Groq receives the card, rubric, prior turns and allowed action; strict JSON returns assessment, evidence, misconception, proposed action and message/next step.
+4. Validate schema and content; enforce limits in application logic, not model output. Reject premature answers, unsafe content and contradictory assessments; server also validates supplied state.
+5. Temporary provider failure/timeout/429 (including unusable provider output) uses shared server fallback; unreachable API uses same browser fallback. Label each source; retry AI on next eligible turn. Conservative fallback never credits uncertain reasoning as correct.
+6. Correct response ends with deterministic label; authorized reveal uses canonical worked trace. Final unsuccessful turn ends with solution and summary; redirects themselves contain no clue.
+7. No persistent learner data; reset invalidates pending requests. Keep key and system prompt server-side; do not send model reasoning or secrets to client.
+
+## Configuration & deployment
+- `.env.example` and ignored `.env.local`: `GROQ_API_KEY=` and `GROQ_MODEL=openai/gpt-oss-20b`. Never use `NEXT_PUBLIC_` for secrets.
+- Deploy Next.js to Vercel on an eligible free plan; configure the same variables in Vercel and redeploy. No separate Express/Python server or authentication. Verify actual live AI before claiming it works.
