@@ -13,7 +13,7 @@ An AI learning companion that teaches Binary Search through guided reasoning, no
 - Summary: Demonstrated Understanding (correct without hints), Developing (correct with hints), Getting Started (solution required); evidence and exactly one relevant next step.
 - Start New Run resets all counters, messages and assessment; no fourth turn.
 
-- Collapsible demo-input panel provides five self-test cases for the same question; selecting a sample fills the input, submission consumes a turn.
+- Test fixtures stay in the developer test suite. The learner interface offers Quick Ask prompts and reveals the worked solution only at the allowed point.
 
 ## Scope
 Groq GPT-OSS 20B is the primary tutor; clearly labelled limited fallback only on failures. No accounts, database, external topics or arbitrary code execution. Interactive visual worked trace after permitted reveal; optional extensions only after core tests pass.

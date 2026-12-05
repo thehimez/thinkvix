@@ -20,15 +20,15 @@ The app uses Next.js App Router, React, TypeScript, Tailwind CSS, Lucide, Groq S
 
 1. Every submitted message consumes a learner turn. Empty messages, irrelevant requests, and prompt injection receive a redirect without a hint.
 2. Eligible attempts reach `POST /api/tutor`. The server adds the official card, fixed trace, and assessment rubric to the system prompt. The current attempt and bounded transcript enter as untrusted user data.
-3. Groq GPT-OSS 20B assesses the reasoning and selects a misconception, question focus, and recommendation focus. Strict JSON and Zod validate the decision. The application renders approved Socratic wording from those selections and controls hint specificity, counters, and reveal independently.
+3. Groq GPT-OSS 20B uses one strict structured request to assess the trace, identify a misconception, and generate a Socratic question, observable evidence, and one next step. Zod checks the shape and lengths. The guard checks allowed actions, grounding and solution disclosure. When the wording fails a check, the controller uses an approved question or summary. The app independently controls counters, labels and reveal.
 4. Each run allows three learner turns and two progressive hints. One neutral clarification can be used on the first turn and reduces that run’s hint limit to one. The official solution opens on an explicit request or after the final unsuccessful attempt. Reset discards the run and cancels pending work.
 5. The summary reports **Demonstrated Understanding**, **Developing**, or **Getting Started**, with evidence from the assessed attempt and one recommendation tied to the Concept Card.
 
 ## Fallbacks and offline behavior
 
-Provider failure, a timeout, a quota response, or an unusable model result activates **Server fallback**. A disconnected browser or unreachable endpoint activates **Offline fallback**. Both use the same conservative local evaluator. Each eligible online attempt retries the live API. A missing API key is reported explicitly.
+Provider failure, a timeout, a quota response, or an unusable model result activates **Server fallback**. A disconnected browser or unreachable endpoint activates **Offline fallback**. Both use the same conservative evaluator. It extracts trace fields from common prose and tables, checks explicit contradictions, and selects progressive guidance for the first missing or incorrect reasoning step. Prior learner attempts, tutor replies, and turn actions stay in memory across engine changes. Each eligible online attempt retries the live API. A missing API key is reported explicitly.
 
-A production service worker precaches the public shell and versioned static assets. After the worker is ready, the explorer, tutor, and worked solution can run offline, including after a reload. API responses and conversations stay outside the cache. Refreshing the page starts a new run.
+A production service worker precaches the public shell and matching versioned static assets. A replacement worker waits for older tabs to close before taking over. After the worker is ready, the explorer, tutor, and worked solution can run offline, including after a reload. API responses and conversations stay outside the cache. Refreshing the page starts a new run.
 
 ## Verification
 
@@ -39,9 +39,13 @@ npm run lint
 npm run build
 ```
 
-The local verification run passed all 32 Vitest tests, TypeScript, ESLint, and the production build. Desktop Chrome verified keyboard navigation and submission, theme switching, reset, and a live Groq response. At a 360 px mobile viewport, Chrome verified that the page fits without horizontal scrolling and that offline reload, hinting, and the worked walkthrough function after the service worker installs.
+The optimization suite adds generated-content safety, misconception detection, explicit-reveal wording, streamed request limits, and engine-switching tests to the original suite. All 53 automated tests, TypeScript checks, ESLint, and the production build passed. The automated API tests mock Groq. Separate live tests verified an AI-generated question and assessment. Chrome on the production build verified keyboard tab navigation, both themes, duplicate and stale submission handling, and a live → offline → live run. At 360 px, offline reload and the worked-solution controls passed, including the final-turn reveal. The production deployment uses the same build and service-worker generation.
 
 The Vitest suite covers correct and equivalent answers, partial and incorrect traces, clarification and hint budgets, controlled reveals, redirects, fourth-turn prevention, reset and duplicate submissions, invalid model output, provider outages, and offline recovery.
+
+## Security and privacy
+
+The API checks request origin, limits bytes and history, validates prior action counts, uses a provider timeout, and returns no-store responses. A per-instance concurrent request cap protects a busy server instance. The project has no distributed rate limiter. Learner text stays in browser memory and is sent to Groq for eligible live assessments. The app does not log or persist conversations. The worked trace ships with the app for authorized offline display, and the production UI has no answer-filled demo input.
 
 ## Alignment and limitations
 
