@@ -1,6 +1,6 @@
 # Thinkvix AI
 
-Thinkvix AI teaches Binary Search with a ten-topic Concept Card and a guided practice run on the supplied sorted array and target. The learner submits a trace, receives limited Socratic guidance, and gets an understanding summary with one next step. The worked trace includes an interactive three-iteration visualization.
+Thinkvix AI teaches Binary Search through a ten-topic Concept Card with interactive visuals, checks and progress. The separate guided practice uses the official sorted array and target. The learner submits a trace, receives limited Socratic guidance, and gets an understanding summary with one next step. The worked trace includes an interactive three-iteration visualization.
 
 ## Run locally
 
@@ -16,6 +16,12 @@ Run the copy command only when setting up the file for the first time. Set `GROQ
 
 The app uses Next.js App Router, React, TypeScript, Tailwind CSS, Lucide, Groq SDK, Zod, and Vitest. Sessions live in browser memory. The app has no database or sign-in.
 
+## Concept learning and help
+
+Choose a lesson, explore its visual panels, and answer the check. Checks, retries and progress use browser memory and remain available when switching tabs. Progress counts correctly completed checks.
+
+Use **Ask AI** to open the concept drawer. After a wrong choice, **Ask AI to explain** sends the topic and choice so the server can retrieve the official question and explain the misconception. Follow-ups stay on that topic. The separate `POST /api/concept-help` endpoint uses Groq or the shared concept explanation fallback. It has no official practice trace in its prompt and filters concrete exercise requests and responses. The app pauses the drawer and checks from the first submission of an active guided run until it finishes or resets. The run remains in browser memory.
+
 ## Tutoring flow
 
 1. Every submitted message consumes a learner turn. Empty messages, irrelevant requests, and prompt injection receive a redirect without a hint.
@@ -28,7 +34,7 @@ The app uses Next.js App Router, React, TypeScript, Tailwind CSS, Lucide, Groq S
 
 Provider failure, a timeout, a quota response, or an unusable model result activates **Server fallback**. A disconnected browser or unreachable endpoint activates **Offline fallback**. Both use the same conservative evaluator. It extracts trace fields from common prose and tables, checks explicit contradictions, and selects progressive guidance for the first missing or incorrect reasoning step. Prior learner attempts, tutor replies, and turn actions stay in memory across engine changes. Each eligible online attempt retries the live API. A missing API key is reported explicitly.
 
-A production service worker precaches the public shell and matching versioned static assets. A replacement worker waits for older tabs to close before taking over. After the worker is ready, the explorer, tutor, and worked solution can run offline, including after a reload. API responses and conversations stay outside the cache. Refreshing the page starts a new run.
+A production service worker precaches the public shell and matching versioned static assets. A replacement worker waits for older tabs to close before taking over. After the worker is ready, the lessons, checks, concept help, tutor, and worked solution can run offline, including after a reload. API responses and conversations stay outside the cache. Refreshing starts a fresh practice run and clears in-memory lesson progress and concept conversations.
 
 ## Verification
 
@@ -39,13 +45,13 @@ npm run lint
 npm run build
 ```
 
-The optimization suite adds generated-content safety, misconception detection, explicit-reveal wording, streamed request limits, and engine-switching tests to the original suite. All 53 automated tests, TypeScript checks, ESLint, and the production build passed. The automated API tests mock Groq. Separate live tests verified an AI-generated question and assessment. Chrome on the production build verified keyboard tab navigation, both themes, duplicate and stale submission handling, and a live → offline → live run. At 360 px, offline reload and the worked-solution controls passed, including the final-turn reveal. The production deployment uses the same build and service-worker generation.
+The optimization suite adds generated-content safety, misconception detection, explicit-reveal wording, streamed request limits, and engine-switching tests to the original suite. The concept suite covers all ten lessons, contextual request payloads, answer-key validation, output filters, and reconnect behavior. All 65 automated tests, TypeScript checks, ESLint, and the production build passed. The automated API tests mock Groq. Separate live tests verified an AI-generated question and assessment. Chrome on the production build verified keyboard tab navigation, both themes, duplicate and stale submission handling, and a live → offline → live run. At 360 px, offline reload and the worked-solution controls passed, including the final-turn reveal. The production deployment uses the same build and service-worker generation.
 
 The Vitest suite covers correct and equivalent answers, partial and incorrect traces, clarification and hint budgets, controlled reveals, redirects, fourth-turn prevention, reset and duplicate submissions, invalid model output, provider outages, and offline recovery.
 
 ## Security and privacy
 
-The API checks request origin, limits bytes and history, validates prior action counts, uses a provider timeout, and returns no-store responses. A per-instance concurrent request cap protects a busy server instance. The project has no distributed rate limiter. Learner text stays in browser memory and is sent to Groq for eligible live assessments. The app does not log or persist conversations. The worked trace ships with the app for authorized offline display, and the production UI has no answer-filled demo input.
+The API checks request origin, limits bytes and history, validates prior action counts, uses a provider timeout, and returns no-store responses. A per-instance concurrent request cap protects a busy server instance. The project has no distributed rate limiter. Learner text stays in browser memory and is sent to Groq for eligible live assessments. The app does not log or persist conversations. The worked trace ships with the app for authorized offline display. The AI Tutor includes a developer-only Test scenarios panel when running `npm run dev`. Sample runs show a simulated outcome. The production UI excludes the panel.
 
 ## Alignment and limitations
 
