@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { frameExplanation, scenarios, simulationTrace, type SimulationContext } from './binary-search';
+import { frameExplanation, maxSimulationStep, scenarios, simulationTrace, type SimulationContext } from './binary-search';
 import { lessons } from './concept-lessons';
 
 const helpSource = z.enum(['Groq AI', 'Server fallback', 'Offline fallback']);
@@ -8,7 +8,7 @@ export const conceptHelpRequest = z.strictObject({
   selected: z.number().int().min(0).max(2).nullable(),
   practiceActive: z.boolean(),
   message: z.string().trim().min(1).max(300),
-  simulation: z.strictObject({ scenario: z.enum(scenarios), step: z.number().int().min(0).max(4), numericTarget: z.number().finite().optional() }).optional(),
+  simulation: z.strictObject({ scenario: z.enum(scenarios), step: z.number().int().min(0).max(maxSimulationStep), numericTarget: z.number().finite().optional() }).optional(),
   prior: z.array(z.strictObject({ user: z.string().max(300), assistant: z.string().max(650) })).max(4),
 });
 export function simulationExplanation(topic: number, simulation?: SimulationContext) {

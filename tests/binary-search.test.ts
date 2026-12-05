@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advancePlayback, binarySearchTrace, frameExplanation, initialPlayback, playbackDelay, positions, symbolicTrace } from '../lib/binary-search';
+import { advancePlayback, binarySearchTrace, frameExplanation, initialPlayback, numericTrace, playbackDelay, positions, sandboxValues, symbolicTrace } from '../lib/binary-search';
 import { localConceptHelp, simulationExplanation } from '../lib/concept-help';
 
 describe('symbolic binary search', () => {
@@ -70,17 +70,21 @@ describe('visualization playback', () => {
   });
 });
 
-it('searches an entered sandbox value without the official exercise data', async () => {
-  const { numericTrace, sandboxValues } = await import('../lib/binary-search');
+it('searches an entered sandbox value without the official exercise data', () => {
   expect(numericTrace(2).at(-1)).toMatchObject({ mid: 3, outcome: 'found' });
   expect(numericTrace(5).at(-1)?.outcome).toBe('absent');
   expect(numericTrace(-3).at(-1)).toMatchObject({ mid: 1, outcome: 'found' });
+  expect(sandboxValues).toHaveLength(20);
   expect(sandboxValues).not.toContain(31);
+  expect(numericTrace(99).at(-1)).toMatchObject({ mid: 19, outcome: 'found' });
+  const absent = numericTrace(100);
+  expect(absent.at(-1)).toMatchObject({ high: 19, low: 20, outcome: 'absent' });
+  expect(simulationExplanation(0, { scenario: 'present', step: absent.length - 1, numericTarget: 100 })).toMatch(/range is empty/);
 });
 
 it('stops autoplay and resets comparisons when a numeric target changes', () => {
   const running = advancePlayback({ ...initialPlayback, numericTarget: 5 }, { type: 'run' });
   expect(running).toMatchObject({ step: 1, playing: true });
   expect(advancePlayback(running, { type: 'target', target: 2 })).toMatchObject({ numericTarget: 2, step: 0, playing: false });
-  expect(advancePlayback({ ...running, numericTarget: 2 }, { type: 'run' })).toMatchObject({ step: 1, playing: false });
+  expect(advancePlayback({ ...running, numericTarget: sandboxValues[9] }, { type: 'run' })).toMatchObject({ step: 1, playing: false });
 });

@@ -30,7 +30,8 @@ export const positions = [0, 1, 2, 3, 4, 5, 6] as const;
 export const scenarios = ['present', 'absent'] as const;
 export type SearchScenario = typeof scenarios[number];
 export type SimulationContext = { scenario: SearchScenario; step: number; numericTarget?: number };
-export const sandboxValues = [-8, -3, 0, 2, 7, 14, 21] as const;
+export const sandboxValues = [-8, -3, 0, 2, 7, 14, 21, 26, 34, 40, 45, 49, 53, 60, 65, 71, 79, 86, 93, 99] as const;
+export const maxSimulationStep = Math.floor(Math.log2(sandboxValues.length)) + 2;
 export const defaultSandboxTarget = 2;
 
 export function numericTrace(target: number) {

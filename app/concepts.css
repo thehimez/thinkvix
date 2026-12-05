@@ -117,3 +117,8 @@
 .lab-find label { font-weight: 750; }
 .lab-find input { width: 8rem; max-width: 100%; min-height: 44px; padding: .4rem .65rem; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
 .lab-metrics strong { overflow-wrap: anywhere; }
+.lab-chart-viewport.is-dense { overflow-x: auto; }
+.lab-chart-viewport.is-dense .lab-chart { min-width: 500px; gap: 4px; }
+.lab-chart-viewport.is-dense .lab-bar { font-size: .8rem; }
+.lab-scroll-note { display: none; font-size: .75rem; margin-bottom: .35rem; }
+@media (max-width: 650px) { .lab-scroll-note { display: block; } }
