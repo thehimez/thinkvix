@@ -5,7 +5,7 @@ Minimal white/slate surfaces (#F8FAFC, #FFFFFF), dark text (#0F172A), indigo acc
 
 ## Single-page layout
 - Header: logo, Learn Binary Search / AI Tutor segmented tabs, processing and engine status, plus a light/dark toggle. Same URL; preserve active run when switching modes.
-- Explorer: Concept Card sidebar with progress, selectable visual panels, local checks and retry, and previous/next controls. Start guided practice opens the tutor.
+- Explorer: Concept Card sidebar with progress, learn-first explanations, an interactive bar simulator, topic demonstrations, local checks and retry, and previous/next controls. Start guided practice opens the tutor.
 - Concept assistant: a keyboard-accessible right-side drawer with contextual help, per-topic conversation and source labels. On mobile it fills the screen.
 - AI Tutor: fixed array/target/task panel plus conversational tutor; on mobile keep compact array and target visible above scrollable chat.
 - Show learner turns (0/3), hints (0/2 or reduced budget), clarification (0/1), and source per reply.

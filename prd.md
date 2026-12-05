@@ -4,7 +4,7 @@
 An AI learning companion that teaches Binary Search through guided reasoning, not premature answers. Target users: beginners and hackathon evaluators.
 
 ## Core experience
-- Learn Binary Search: a ten-topic Concept Card path with interactive visuals, local checks, retries and completion progress.
+- Learn Binary Search: a ten-topic Concept Card path with progressive explanations, a local symbolic search simulator, interactive visuals, local checks, retries and completion progress.
 - Concept help: an in-page drawer explains selected answers and general follow-ups through live Groq or labeled fallback. It pauses during an active guided run.
 - AI Tutor: persistent official array [3,8,12,17,23,31,38,42,56], target 31, task requirements, written attempts and contextual guidance.
 - Accept equivalent written explanations or tables; evaluate against the official trace, not exact wording.

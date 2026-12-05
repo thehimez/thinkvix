@@ -18,9 +18,9 @@ The app uses Next.js App Router, React, TypeScript, Tailwind CSS, Lucide, Groq S
 
 ## Concept learning and help
 
-Choose a lesson, explore its visual panels, and answer the check. Checks, retries and progress use browser memory and remain available when switching tabs. Progress counts correctly completed checks.
+Read the explanation, experiment with the illustration, and then answer the check. Binary Search Basics includes a local simulator with symbolic bars, a present and absent key case, step controls, and adjustable playback speed. It does not display the official exercise data or accept custom numeric targets. Checks, retries and progress use browser memory and remain available when switching tabs. Progress counts correctly completed checks.
 
-Use **Ask AI** to open the concept drawer. After a wrong choice, **Ask AI to explain** sends the topic and choice so the server can retrieve the official question and explain the misconception. Follow-ups stay on that topic. The separate `POST /api/concept-help` endpoint uses Groq or the shared concept explanation fallback. It has no official practice trace in its prompt and filters concrete exercise requests and responses. The app pauses the drawer and checks from the first submission of an active guided run until it finishes or resets. The run remains in browser memory.
+Use **Ask AI** to open the concept drawer. After a wrong choice, **Ask AI to explain** sends the topic, choice, and any current symbolic simulator stage so the server can retrieve the official question and explain the misconception. Follow-ups stay on that topic. The separate `POST /api/concept-help` endpoint uses Groq or the shared concept explanation fallback. It has no official practice trace in its prompt and filters concrete exercise requests and responses. The app pauses the drawer and checks from the first submission of an active guided run until it finishes or resets. The run remains in browser memory.
 
 ## Tutoring flow
 
@@ -45,7 +45,7 @@ npm run lint
 npm run build
 ```
 
-The optimization suite adds generated-content safety, misconception detection, explicit-reveal wording, streamed request limits, and engine-switching tests to the original suite. The concept suite covers all ten lessons, contextual request payloads, answer-key validation, output filters, and reconnect behavior. All 65 automated tests, TypeScript checks, ESLint, and the production build passed. The automated API tests mock Groq. Separate live tests verified an AI-generated question and assessment. Chrome on the production build verified keyboard tab navigation, both themes, duplicate and stale submission handling, and a live → offline → live run. At 360 px, offline reload and the worked-solution controls passed, including the final-turn reveal. The production deployment uses the same build and service-worker generation.
+The optimization suite adds generated-content safety, misconception detection, explicit-reveal wording, streamed request limits, and engine-switching tests to the original suite. The concept suite covers all ten lessons, contextual request payloads, answer-key validation, output filters, and reconnect behavior. All 73 automated tests, TypeScript checks, ESLint, and the production build passed. The automated API tests mock Groq. Separate live tests verified an AI-generated question and assessment. Chrome on the production build verified keyboard tab navigation, both themes, duplicate and stale submission handling, and a live → offline → live run. At 360 px, offline reload and the worked-solution controls passed, including the final-turn reveal. The production deployment uses the same build and service-worker generation.
 
 The Vitest suite covers correct and equivalent answers, partial and incorrect traces, clarification and hint budgets, controlled reveals, redirects, fourth-turn prevention, reset and duplicate submissions, invalid model output, provider outages, and offline recovery.
 
