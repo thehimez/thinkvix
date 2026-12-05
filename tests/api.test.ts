@@ -66,6 +66,12 @@ describe('tutoring API', () => {
     expect(await (await post(input)).json()).toMatchObject({ source: 'Server fallback', assessment: { verdict: 'correct' } });
   });
 
+  it('treats a concrete partial trace as assessable even when the learner sounds unsure', async () => {
+    provider(JSON.stringify({ verdict: 'clarify', gap: 'unclear', questionFocus: 'scope', nextFocus: 'scope' }));
+    const response = await post({ ...input, attempt: 'I think the middle is 4 because the bounds are 0 and 8.' });
+    expect(await response.json()).toMatchObject({ source: 'Server fallback', assessment: { verdict: 'partial' } });
+  });
+
   it('reports missing configuration and does not call Groq', async () => {
     vi.stubEnv('GROQ_API_KEY', '');
     expect(await GET().json()).toEqual({ configured: false });
