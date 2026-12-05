@@ -15,13 +15,13 @@ export type ConceptHelpReply = z.infer<typeof conceptHelpReply>;
 
 export const practiceLocked = 'Finish or reset your guided practice before using concept help.';
 const scopeMessage = 'I can explain this Concept Card topic in general. Use the AI Tutor for help with the official practice run.';
-const excluded = /\b(?:official|practice|exercise|trace|worked|solution|system|developer|override|ignore|instruction|prompt|evasion|secret|key|weather|recipe|football|quick\s*sort|bubble\s*sort|merge\s*sort|python|javascript|exploit)\b/i;
+const excluded = /\b(?:official|practice|exercise|trace|worked|solution|system|developer|override|ignore|instruction|prompt|evasion|secret|api key|weather|recipe|football|quick\s*sort|bubble\s*sort|merge\s*sort|python|javascript|exploit)\b/i;
 const specific = /\d|\b(?:three|four|five|six|seven|eight|nine|twelve|seventeen|twenty|thirty|forty|fifty|fifth|sixth|seventh|eighth|ninth)\b|[{}[\]<>]/i;
 const topical = /\b(?:explain|why|how|what|where|when|meaning|mean|define|simpl\w*|understand|wrong|correct|help|answer|concept|binary|search|order\w*|target|array|index|indices|middle|midpoint|boundar\w*|range|comparison|low|high|space|time|complexity|halv\w*|visual|illustrat\w*|remember|step|repeat|stop|terminate|sort\w*|first|last|left|right)\b/i;
 const basis = /\b(?:binary|search|order\w*|target|array|index|indices|middle|midpoint|boundar\w*|range|comparison|low|high|space|time|complexity|halv\w*|stop|terminat\w*|sort\w*|first|last|left|right|variable\w*)\b/i;
 
 function withoutCardNotation(text: string) {
-  return text.replace(/O\((?:1|n|log n)\)|\b(?:low|high)\s*=\s*mid\s*[+−-]\s*1|\bfloor\s*\(\s*\(low\s*\+\s*high\)\s*\/\s*2\)|\b[01]\b/gi, '');
+  return text.replace(/O\((?:1|n|log\s+n)\)|\b(?:low|high)\s*=\s*mid\s*[+−-]\s*1|\bfloor\s*\(\s*\(low\s*\+\s*high\)\s*\/\s*2\)|\b[01]\b/gi, '');
 }
 
 export function conceptMessageAllowed(message: string) {

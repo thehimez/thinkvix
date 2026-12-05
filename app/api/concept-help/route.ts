@@ -38,10 +38,12 @@ export async function POST(request: Request) {
   active++;
   try {
     const reply = await groqStructured(key, 'concept_explanation', responseSchema, prompt, context, 900);
+    const endorses = /\b(?:answer|choice|selection)\s+(?:is|was|seems|looks)\s+(?:correct|right|valid)\b|\b(?:chosen answer|your choice)\s+correctly\b/i.test(reply.explanation);
+    const rejects = /\b(?:answer|choice|selection)\s+(?:is|was|seems|looks)\s+(?:incorrect|wrong|invalid)\b/i.test(reply.explanation);
     if (reply.assessment !== expectedAssessment || !conceptOutputAllowed(reply.explanation)
       || reply.explanation.length > 600
-      || /\b(?:answer|choice|selection)\b[^.!?]{0,30}\b(?:right|wrong|correct(?:ly)?|incorrect(?:ly)?|valid)\b/i.test(reply.explanation)
-      || /\b(?:correct|incorrect|right|wrong) (?:answer|choice|selection)\b/i.test(reply.explanation)) return fallback();
+      || (endorses && expectedAssessment !== 'correct-choice')
+      || (rejects && expectedAssessment !== 'incorrect-choice')) return fallback();
     const prefix = expectedAssessment === 'incorrect-choice' ? 'That choice is incorrect. '
       : expectedAssessment === 'correct-choice' ? 'That choice is correct. ' : '';
     return Response.json({ explanation: prefix + reply.explanation.trim(), source: 'Groq AI' } satisfies ConceptHelpReply, { headers: noStore });
