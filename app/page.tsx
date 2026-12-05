@@ -36,7 +36,11 @@ export default function Home() {
       }
     }
     syncNetwork();
-    window.addEventListener('online', syncNetwork);
+    function reconnect() {
+      setSource(undefined);
+      syncNetwork();
+    }
+    window.addEventListener('online', reconnect);
     window.addEventListener('offline', syncNetwork);
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
       void navigator.serviceWorker.register('/sw.js').catch(() => {});
@@ -44,7 +48,7 @@ export default function Home() {
     return () => {
       controller.abort();
       gate.reset();
-      window.removeEventListener('online', syncNetwork);
+      window.removeEventListener('online', reconnect);
       window.removeEventListener('offline', syncNetwork);
     };
   }, [gate]);
@@ -97,8 +101,8 @@ export default function Home() {
     if (focus) (next === 'explore' ? exploreTab : mentorTab).current?.focus();
   }
 
-  const connected = online && configured !== false && source === 'Groq AI';
-  const status = !online ? 'Offline fallback' : configured === false ? 'AI unconfigured'
+  const connected = pending === null && online && configured !== false && source === 'Groq AI';
+  const status = pending !== null ? 'Processing attempt…' : !online ? 'Offline fallback' : configured === false ? 'AI unconfigured'
     : connected ? 'AI connected' : source ?? 'AI not verified';
 
   return <div className={dark ? 'dark app-frame' : 'app-frame'}>

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { quick, samples, target } from '../lib/concept-card';
+import { quick, target } from '../lib/concept-card';
 import { hintLimit, maxTurns, type Run } from '../lib/tutor-engine';
 import { maxAttempt } from '../lib/validation';
 import { ArrayView } from './Practice';
@@ -39,16 +39,13 @@ type Props = {
 export function TutorChat({ run, status, connected, pending, answer, setAnswer, submit, reset }: Props) {
   const chat = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const demo = useRef<HTMLDetailsElement>(null);
   const region = useRef<HTMLElement>(null);
   const busy = pending !== null;
   const remaining = maxTurns - run.turns.length - Number(busy);
-  const locked = busy || Boolean(run.summary);
 
   useEffect(() => {
     if (chat.current) chat.current.scrollTop = chat.current.scrollHeight;
     if (run.summary) region.current?.querySelector<HTMLElement>('#run-result')?.focus();
-    if (!run.turns.length && !busy && demo.current) demo.current.open = false;
   }, [run, busy]);
 
   function fill(text: string) {
@@ -69,11 +66,6 @@ export function TutorChat({ run, status, connected, pending, answer, setAnswer, 
       </Fragment>)}
       {busy && <><Message user text={pending.trim() || '(Empty submission)'} /><Message text="Checking your reasoning…" /></>}
     </div>
-    <details className="demo" ref={demo}><summary>Test scenarios <span className="font-normal">· 5 demo inputs</span></summary>
-      <div className="demo-buttons"><span className="muted">Try a demo input · fills the input without submitting</span>
-        {Object.entries(samples).map(([label, text]) => <button className="btn" key={label} disabled={locked} onClick={() => fill(text)}>{label}</button>)}
-      </div>
-    </details>
     {run.summary ? <UnderstandingSummary summary={run.summary} reset={reset} /> :
       <form className="composer" onSubmit={event => { event.preventDefault(); submit(); }}>
         <div className="quick">{Object.entries(quick).map(([label, text]) =>

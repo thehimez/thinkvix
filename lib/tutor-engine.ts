@@ -3,7 +3,7 @@ import type { Assessment, TutorReply, TutorRequest } from './validation';
 
 export const maxTurns = 3;
 
-export type Turn = { learner: string; tutor: string; tag: string; source?: TutorReply['source'] };
+export type Turn = { learner: string; tutor: string; tag: string; kind: NonNullable<TutorRequest['prior'][number]['kind']>; gap?: Assessment['gap']; source?: TutorReply['source'] };
 type Summary = {
   label: 'Demonstrated Understanding' | 'Developing' | 'Getting Started';
   evidence: string;
@@ -29,6 +29,7 @@ const questions: Record<Assessment['questionFocus'], [string, string]> = {
   compare: ['How does comparing the middle value with the target help you choose a half?', 'Use the ordering to discard the half that cannot contain the target, including the inspected element.'],
   narrow: ['Which boundary should change after your comparison?', 'Move the appropriate boundary one index past the inspected middle, then calculate a new middle.'],
   record: ['What would you record for each iteration?', 'Make a row for low, high, mid, the middle value, and the boundary change after each inspection.'],
+  terminate: ['What tells you that the current comparison should end the search?', 'Stop when the middle value matches or when low exceeds high. Which condition applies?'],
   count: ['How many times did you inspect a middle value?', 'Count each middle element you compared, including the final match.'],
 };
 
@@ -38,6 +39,10 @@ const evidence: Record<Assessment['gap'], string> = {
   bounds: 'Your attempt did not establish both initial search boundaries.',
   middle: 'Your attempt did not establish the complete sequence of middle indices and values.',
   updates: 'Your attempt did not establish how both search boundaries changed.',
+  direction: 'Your attempt chose a direction inconsistent with the comparison.',
+  termination: 'Your attempt did not establish the correct stopping condition or final index.',
+  count: 'Your inspection count did not match the middle elements checked.',
+
   finish: 'Your attempt did not establish both the final index and the inspection count.',
   trace: 'Your attempt did not establish the complete search trace.',
   unclear: 'Your message did not yet show a trace to assess.',
@@ -51,13 +56,14 @@ const next: Record<Assessment['nextFocus'], string> = {
   compare: 'Explain which half can be discarded after each comparison in this trace.',
   narrow: 'Replay the trace and record which boundary moves after each comparison.',
   record: 'Rewrite this trace as a table with one row per middle-element inspection.',
+  terminate: 'Explain how the loop would stop if the target were absent.',
   count: 'Count the middle-element inspections in the walkthrough, including the match.',
 };
 
 export function requestFor(run: Run, attempt: string): TutorRequest {
   return {
     attempt,
-    prior: run.turns.map(({ learner, tutor }) => ({ learner, tutor })),
+    prior: run.turns.map(({ learner, tutor, kind, gap }) => ({ learner, tutor, kind, gap })),
     hints: run.hints,
     clarified: run.clarified,
   };
@@ -66,10 +72,10 @@ export function requestFor(run: Run, attempt: string): TutorRequest {
 function finish(assessment: Assessment | undefined, hints: number, correct: boolean, explicit = false): Summary {
   return {
     label: correct ? (hints ? 'Developing' : 'Demonstrated Understanding') : 'Getting Started',
-    evidence: assessment ? evidence[assessment.gap] : explicit
+    evidence: assessment ? assessment.generated?.observedEvidence ?? evidence[assessment.gap] : explicit
       ? 'You chose to view the worked solution before showing a complete trace.'
       : 'The run ended without a complete trace.',
-    recommendation: next[assessment?.nextFocus ?? 'scope'],
+    recommendation: assessment?.generated?.nextStep ?? next[correct ? 'terminate' : assessment?.nextFocus ?? 'scope'],
     reveal: !correct,
   };
 }
@@ -79,11 +85,12 @@ export function advance(run: Run, learner: string, reply?: TutorReply, show = fa
   const mode = show ? 'solution' : intent(learner);
   const assessment = reply?.assessment ?? localAssessment(requestFor(run, learner));
   const last = run.turns.length + 1 === maxTurns;
-  const turn = { learner, source: reply?.source, tag: '', tutor: '' };
+  const turn: Turn = { learner, source: reply?.source, tag: '', tutor: '', kind: 'retry' };
   const result: Run = { ...run, turns: [...run.turns, turn] };
   const previous = run.assessment;
 
   if (mode === 'solution') {
+    turn.kind = 'reveal';
     turn.tag = 'Worked solution';
     turn.tutor = 'Follow how each comparison narrows the remaining range.';
     result.summary = finish(previous, run.hints, false, true);
@@ -91,28 +98,39 @@ export function advance(run: Run, learner: string, reply?: TutorReply, show = fa
   }
 
   const verdict = mode === 'redirect' ? 'redirect' : assessment.verdict;
+  if (verdict !== 'redirect' && verdict !== 'clarify') turn.gap = assessment.gap;
   const latest = verdict === 'redirect' || verdict === 'clarify' ? previous : assessment;
   result.assessment = latest;
   if (verdict === 'redirect') {
+    turn.kind = 'redirect';
     turn.tag = 'Redirect';
     turn.tutor = 'Please share your reasoning for this Binary Search problem or use Show solution.';
   } else if (verdict === 'correct') {
+    turn.kind = 'finish';
     turn.tag = 'Run complete';
     turn.tutor = 'Your trace includes the expected steps.';
     result.summary = finish(assessment, run.hints, true);
     return result;
   } else if (last) {
+    turn.kind = 'reveal';
     turn.tag = 'Worked solution';
     turn.tutor = 'Follow the search range in the worked solution below.';
   } else if (verdict === 'clarify' && run.turns.length === 0) {
     result.clarified = true;
+    turn.kind = 'clarify';
     turn.tag = 'Clarification';
     turn.tutor = questions.scope[0];
   } else if (run.hints < hintLimit(run)) {
     result.hints++;
+    turn.kind = 'hint';
     turn.tag = 'Hint ' + result.hints;
     const focus = assessment.questionFocus === 'scope' ? 'record' : assessment.questionFocus;
-    turn.tutor = questions[focus][result.hints - 1].trim();
+    const generated = assessment.generated?.tutorMessage;
+    const firstHint = run.turns.find(item => item.kind === 'hint');
+    const priorText = firstHint?.tutor.trim().toLowerCase();
+    const template = questions[focus][result.hints - 1].trim();
+    turn.tutor = generated && generated.trim().toLowerCase() !== priorText ? generated : template;
+    if (turn.tutor.toLowerCase() === priorText) turn.tutor = questions.record[1];
   } else {
     turn.tag = 'Try again';
     turn.tutor = 'Submit your revised reasoning when you’re ready.';

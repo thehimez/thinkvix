@@ -65,8 +65,6 @@ textarea { width:100%;min-height:104px;resize:vertical;border:1px solid #cbd8cf;
 table { border-collapse:collapse;width:100%;font-size:12px;text-align:left}
 th,td { padding:8px 5px;border-bottom:1px solid var(--line)}
 th { color:var(--muted)}
-.demo { margin-top:17px;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.demo .btn { font-size:11px;padding:6px 9px}
 .footer { margin-top:22px;text-align:center;font-size:12px;color:var(--muted)}
 [hidden] { display:none!important}
 @media(max-width:800px) { .layout { grid-template-columns:1fr}
@@ -127,9 +125,6 @@ details { background:#f7f8fb}
 textarea { border-color:#cdd5e4}
 .btn { color:#34445c;min-height:44px}
 .primary { color:white}
-.demo { margin:0;padding:14px 20px;border-top:1px solid var(--line);background:#f8f9fc}
-.demo .btn { font-size:12px;padding:8px 11px;min-height:44px}
-.demo .muted { font-weight:650;font-size:12px;width:100%}
 .result { background:#f7f8fc}
 .fine { line-height:1.5}
 .mini-problem { display:none}
@@ -144,7 +139,7 @@ button:focus-visible,textarea:focus-visible,summary:focus-visible { outline:3px 
 .dark { background:#141827;color:#e6ebfa;--muted:#a9b5ca;--line:#384258;--green:#8d80ff}
 .dark header,.dark .card,.dark .btn,.dark textarea,.dark .quick button,.dark .nav button[aria-selected=true],.dark .result .next { background:#202637;color:#e6ebfa}
 .dark .primary,.dark .user .bubble { background:#6352ee;color:white}
-.dark .nav,.dark .chip,.dark .bubble,.dark .num,.dark details,.dark .demo,.dark .result,.dark .note { background:#272e42;color:#e6ebfa}
+.dark .nav,.dark .chip,.dark .bubble,.dark .num,.dark details,.dark .result,.dark .note { background:#272e42;color:#e6ebfa}
 .dark .chip[aria-pressed=true],.dark .note h3 { color:#c9c1ff}
 .dark .num { border-color:#384258}
 .dark .target b { background:#38315e;color:#d3cdff}
@@ -185,7 +180,6 @@ button:focus-visible,textarea:focus-visible,summary:focus-visible { outline:3px 
 .explore { padding:16px}
 .explore .num { height:38px;font-size:13px}
 .counter strong { font-size:11px}
-.demo { padding:12px}
 .hero { padding:10px 0 22px}
 .hero h1 { font-size:26px}
 .hero .muted { font-size:14px}
@@ -202,8 +196,6 @@ button:focus-visible,textarea:focus-visible,summary:focus-visible { outline:3px 
 .rule { margin:18px 0}
 .explore .array { margin:8px auto 12px}
 .note { margin-top:10px}
-.demo { border-radius:0;border-left:0;border-right:0;border-bottom:0;display:block}
-.demo-buttons { display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .visual { border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
 .visual-head { display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .visual-head h3,.visual-head .fine { margin:0}
