@@ -28,6 +28,7 @@ function Message({ text, tag, user = false }: { text: string; tag?: string; user
 type Props = {
   run: Run;
   status: string;
+  connected: boolean;
   pending: string | null;
   answer: string;
   setAnswer: (answer: string) => void;
@@ -35,7 +36,7 @@ type Props = {
   reset: () => void;
 };
 
-export function TutorChat({ run, status, pending, answer, setAnswer, submit, reset }: Props) {
+export function TutorChat({ run, status, connected, pending, answer, setAnswer, submit, reset }: Props) {
   const chat = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const demo = useRef<HTMLDetailsElement>(null);
@@ -57,7 +58,7 @@ export function TutorChat({ run, status, pending, answer, setAnswer, submit, res
 
   return <section className="card" aria-labelledby="tutor" ref={region}>
     <div className="tutorhead"><div><h2 id="tutor">AI Tutor</h2><p className="muted">Guided practice · Binary Search</p></div>
-      <span className="status">{status}</span></div>
+      <span className="status" data-connected={connected}>{status}</span></div>
     <div className="mini-problem"><strong>Practice array · Target {target}</strong><ArrayView /></div>
     <SessionCounters run={run} pending={busy} />
     <div className="chat" ref={chat} role="log" aria-live="polite" aria-label="Tutoring conversation" tabIndex={0}>

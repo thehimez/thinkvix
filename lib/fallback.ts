@@ -8,6 +8,7 @@ const inScope = /\bbinary\b|\bsearch\b|\b(array|mid|middle|low|high|target|index
 export function intent(raw: string) {
   const text = raw.trim().replace(/\s+/g, ' ');
   if (!text || injection.test(text)) return 'redirect';
+  if (/^(?:hi|hello|hey|hi there|hello there|hey there)[.!?]*$/i.test(text)) return 'redirect';
   if (solution.test(text)) return 'solution';
   if (unrelated.test(text) && !inScope.test(text)) return 'redirect';
   return 'attempt';

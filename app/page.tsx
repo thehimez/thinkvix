@@ -97,7 +97,9 @@ export default function Home() {
     if (focus) (next === 'explore' ? exploreTab : mentorTab).current?.focus();
   }
 
-  const status = !online ? 'Offline fallback' : configured === false ? 'Groq unconfigured' : source ?? 'Groq not yet verified';
+  const connected = online && configured !== false && source === 'Groq AI';
+  const status = !online ? 'Offline fallback' : configured === false ? 'AI unconfigured'
+    : connected ? 'AI connected' : source ?? 'AI not verified';
 
   return <div className={dark ? 'dark app-frame' : 'app-frame'}>
     <header><div className="top">
@@ -113,7 +115,7 @@ export default function Home() {
         <button ref={exploreTab} id="exploreTab" role="tab" aria-controls="explore" aria-selected={view === 'explore'} tabIndex={view === 'explore' ? 0 : -1} onClick={() => navigate('explore')}>◈ Learn Binary Search</button>
         <button ref={mentorTab} id="mentorTab" role="tab" aria-controls="mentor" aria-selected={view === 'mentor'} tabIndex={view === 'mentor' ? 0 : -1} onClick={() => navigate('mentor')}>▣ AI Tutor</button>
       </div>
-      <div className="status" role="status">{status}</div>
+      <div className="status" role="status" data-connected={connected}>{status}</div>
       <button className="btn theme" aria-label="Toggle dark mode" aria-pressed={dark} onClick={() => setDark(!dark)}>
         {dark ? <Sun size={18} /> : <Moon size={18} />}
       </button>
@@ -128,7 +130,7 @@ export default function Home() {
           <button className="btn" id="reset-run" onClick={reset}>↻ Start new run</button>
         </div>
         <div className="layout"><PracticeProblem />
-          <TutorChat run={run} status={status} pending={pending} answer={answer} setAnswer={setAnswer} submit={submit} reset={reset} />
+          <TutorChat run={run} status={status} connected={connected} pending={pending} answer={answer} setAnswer={setAnswer} submit={submit} reset={reset} />
         </div>
       </section>
     </main>

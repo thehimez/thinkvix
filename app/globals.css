@@ -225,6 +225,8 @@ button:focus-visible,textarea:focus-visible,summary:focus-visible { outline:3px 
 
 
 .app-frame { min-height: 100vh; }
+.status[data-connected="true"] { color: #166534; background: #e8f7ed; border-color: #b9e2c6; }
+.dark .status[data-connected="true"] { color: #a7ebbc; background: #18382a; border-color: #35674b; }
 .chat:focus-visible, #run-result:focus-visible { outline: 3px solid #a59bff; outline-offset: -3px; }
 .theme { display: grid; place-items: center; min-height: 44px; }
 @media (max-width: 380px) {
