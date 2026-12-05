@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { frameExplanation, scenarios, symbolicTrace, type SimulationContext } from './binary-search';
 import { lessons } from './concept-lessons';
 
 const helpSource = z.enum(['Groq AI', 'Server fallback', 'Offline fallback']);
@@ -7,8 +8,15 @@ export const conceptHelpRequest = z.strictObject({
   selected: z.number().int().min(0).max(2).nullable(),
   practiceActive: z.boolean(),
   message: z.string().trim().min(1).max(300),
+  simulation: z.strictObject({ scenario: z.enum(scenarios), step: z.number().int().min(0).max(4) }).optional(),
   prior: z.array(z.strictObject({ user: z.string().max(300), assistant: z.string().max(650) })).max(4),
 });
+export function simulationExplanation(topic: number, simulation?: SimulationContext) {
+  if (topic !== 0 || !simulation) return;
+  const frame = symbolicTrace(simulation.scenario)[simulation.step];
+  return frame && frameExplanation(frame);
+}
+
 export const conceptHelpReply = z.strictObject({ explanation: z.string().min(1).max(650), source: helpSource });
 export type ConceptHelpInput = z.infer<typeof conceptHelpRequest>;
 export type ConceptHelpReply = z.infer<typeof conceptHelpReply>;
@@ -44,6 +52,8 @@ export function localConceptHelp(input: ConceptHelpInput) {
       ? `“${choice}” is correct. ${lesson.explanation}`
       : `“${choice}” does not fit this check. ${lesson.explanation}`;
   }
+  const simulation = simulationExplanation(input.topic, input.simulation);
+  if (simulation) return simulation;
   if (/\b(?:visual|steps?|parts|more|remember|show)\b/i.test(input.message)) return lesson.visuals.map(item => item.detail).join(' ');
   if (/\b(?:why|how|simpl\w*)\b/i.test(input.message)) return lesson.explanation;
   return `For ${lesson.title.toLowerCase()}: ${lesson.description} ${lesson.explanation}`;

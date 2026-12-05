@@ -132,8 +132,8 @@ export default function Home() {
     </div></header>
     <main className="wrap">
       <section id="explore" role="tabpanel" aria-labelledby="exploreTab" hidden={view !== 'explore'}>
-        <ConceptExplorer locked={practiceActive} onStart={() => navigate('mentor', true)}
-          onHelp={(topic, selected, auto) => conceptDrawer.current?.open(topic, selected, auto)} />
+        <ConceptExplorer visible={view === 'explore'} locked={practiceActive} onStart={() => navigate('mentor', true)}
+          onHelp={(topic, selected, auto, simulation) => conceptDrawer.current?.open(topic, selected, auto, simulation)} />
       </section>
       <section id="mentor" role="tabpanel" aria-labelledby="mentorTab" hidden={view !== 'mentor'}>
         <div className="intro"><div><div className="eyebrow">Guided practice / 01</div>
