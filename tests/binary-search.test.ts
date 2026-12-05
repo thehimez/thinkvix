@@ -69,3 +69,18 @@ describe('visualization playback', () => {
     expect(playbackDelay(faster.speed)).toBeLessThan(playbackDelay(initialPlayback.speed));
   });
 });
+
+it('searches an entered sandbox value without the official exercise data', async () => {
+  const { numericTrace, sandboxValues } = await import('../lib/binary-search');
+  expect(numericTrace(2).at(-1)).toMatchObject({ mid: 3, outcome: 'found' });
+  expect(numericTrace(5).at(-1)?.outcome).toBe('absent');
+  expect(numericTrace(-3).at(-1)).toMatchObject({ mid: 1, outcome: 'found' });
+  expect(sandboxValues).not.toContain(31);
+});
+
+it('stops autoplay and resets comparisons when a numeric target changes', () => {
+  const running = advancePlayback({ ...initialPlayback, numericTarget: 5 }, { type: 'run' });
+  expect(running).toMatchObject({ step: 1, playing: true });
+  expect(advancePlayback(running, { type: 'target', target: 2 })).toMatchObject({ numericTarget: 2, step: 0, playing: false });
+  expect(advancePlayback({ ...running, numericTarget: 2 }, { type: 'run' })).toMatchObject({ step: 1, playing: false });
+});

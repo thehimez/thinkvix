@@ -16,7 +16,7 @@ export function ConceptExplorer({ visible, locked, onStart, onHelp }: Props) {
   const [topic, setTopic] = useState(0);
   const [selections, setSelections] = useState<Selections>({});
   const simulation = useRef<SimulationContext>(undefined);
-  const updateSimulation = useCallback((context: SimulationContext) => { simulation.current = context; }, []);
+  const updateSimulation = useCallback((context: SimulationContext | undefined) => { simulation.current = context; }, []);
   const lesson = lessons[topic];
   const checked = checkedCount(selections);
   const selected = selections[topic];

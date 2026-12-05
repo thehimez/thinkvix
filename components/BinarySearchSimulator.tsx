@@ -1,19 +1,23 @@
-import { useEffect, useReducer } from 'react';
-import { advancePlayback, frameExplanation, initialPlayback, playbackDelay, positions, symbolicTrace, type SimulationContext } from '../lib/binary-search';
+import { useEffect, useReducer, useState } from 'react';
+import { advancePlayback, defaultSandboxTarget, frameExplanation, initialPlayback, playbackDelay, positions, sandboxValues, simulationTrace, type SimulationContext } from '../lib/binary-search';
 
 const states = [
   ['uninspected', 'Uninspected'], ['range', 'In range'], ['middle', 'Midpoint'],
   ['discarded', 'Discarded'], ['found', 'Found'],
 ] as const;
 
-export function BinarySearchSimulator({ onContext }: { onContext: (context: SimulationContext) => void }) {
-  const [state, dispatch] = useReducer(advancePlayback, initialPlayback);
-  const frames = symbolicTrace(state.scenario);
+export function BinarySearchSimulator({ onContext }: { onContext: (context: SimulationContext | undefined) => void }) {
+  const [state, dispatch] = useReducer(advancePlayback, { ...initialPlayback, numericTarget: defaultSandboxTarget });
+  const [numeric, setNumeric] = useState(true);
+  const [entry, setEntry] = useState(String(defaultSandboxTarget));
+  const number = entry.trim() ? Number(entry) : NaN;
+  const valid = !numeric || Number.isFinite(number);
+  const frames = simulationTrace(state);
   const frame = frames[state.step];
   const last = state.step === frames.length - 1;
   useEffect(() => {
-    onContext({ scenario: state.scenario, step: state.step });
-  }, [onContext, state.scenario, state.step]);
+    onContext(valid ? { scenario: state.scenario, step: state.step, numericTarget: state.numericTarget } : undefined);
+  }, [onContext, state.numericTarget, state.scenario, state.step, valid]);
   useEffect(() => {
     if (!state.playing) return;
     const timer = window.setTimeout(() => dispatch({ type: 'tick' }), playbackDelay(state.speed));
@@ -23,24 +27,38 @@ export function BinarySearchSimulator({ onContext }: { onContext: (context: Simu
   return <section className="search-lab" aria-labelledby="search-lab-title">
     <div className="lab-heading">
       <div><h3 id="search-lab-title">Try the search</h3>
-      <p className="muted">The bars show ordered symbols. Step through the comparisons or play them at your own speed.</p></div>
-      <label>Search case<select value={state.scenario} onChange={event =>
-        dispatch({ type: 'scenario', scenario: event.target.value === 'absent' ? 'absent' : 'present' })}>
+      <p className="muted">Search a separate set of sorted values. Try 2 for a match or 5 for an absent value.</p></div>
+      <label>Search case<select value={numeric ? 'numeric' : state.scenario} onChange={event => {
+        const mode = event.target.value;
+        setNumeric(mode === 'numeric');
+        dispatch({ type: 'target', target: mode === 'numeric' && Number.isFinite(number) ? number : undefined });
+        if (mode !== 'numeric') dispatch({ type: 'scenario', scenario: mode === 'absent' ? 'absent' : 'present' });
+      }}>
+        <option value="numeric">Numeric sandbox</option>
         <option value="present">Key matches a symbol</option><option value="absent">Key falls between symbols</option>
       </select></label>
     </div>
+    {numeric && <form className="lab-find" onSubmit={event => { event.preventDefault(); if (valid) dispatch({ type: 'run' }); }}>
+      <label htmlFor="find-sandbox-value">Find value</label>
+      <input id="find-sandbox-value" type="number" step="any" required value={entry} onChange={event => {
+        const value = event.target.valueAsNumber;
+        setEntry(event.target.value);
+        dispatch({ type: 'target', target: Number.isFinite(value) ? value : undefined });
+      }} />
+      <button type="submit" className="btn primary" disabled={!valid}>Binary Search</button>
+    </form>}
     <div className="lab-metrics">
-      <div><span>Target key</span><strong>{state.scenario === 'present' ? 'B' : 'Between E and F'}</strong></div>
-      <div><span>Inspecting</span><strong>{frame.mid === null ? '—' : String.fromCharCode(65 + frame.mid)}</strong></div>
+      <div><span>Target key</span><strong>{numeric ? state.numericTarget ?? '—' : state.scenario === 'present' ? 'B' : 'Between E and F'}</strong></div>
+      <div><span>Current value</span><strong>{frame.mid === null ? '—' : numeric ? sandboxValues[frame.mid] : String.fromCharCode(65 + frame.mid)}</strong></div>
       <div><span>Comparisons</span><strong>{frame.comparisons}</strong></div>
-      <div><span>Status</span><strong>{frame.outcome === 'ready' ? 'Ready' : frame.outcome === 'found' ? 'Found' : frame.outcome === 'absent' ? 'Absent' : 'Comparing'}</strong></div>
+      <div><span>Status</span><strong>{frame.outcome === 'ready' ? 'Ready' : frame.outcome === 'found' ? `Found at index ${frame.mid}` : frame.outcome === 'absent' ? 'Absent' : 'Comparing'}</strong></div>
     </div>
-    <div className="lab-chart" role="list" aria-label="Ordered symbols and search states">
+    <div className="lab-chart" role="list" aria-label="Sorted values and search states">
       {positions.map(index => {
         const appearance = frame.mid === index ? frame.outcome === 'found' ? 'found' : 'middle'
           : index < frame.low || index > frame.high ? 'discarded'
           : frame.outcome === 'ready' ? 'uninspected' : 'range';
-        const symbol = String.fromCharCode(65 + index);
+        const symbol = numeric ? sandboxValues[index] : String.fromCharCode(65 + index);
         return <div className="lab-column" key={index} role="listitem" aria-label={`${symbol}, index ${index}, ${appearance}`}>
           <div className="lab-bar" data-state={appearance} style={{ height: `${34 + index * 11}%` }}>
             <span>{symbol}</span>
@@ -57,10 +75,10 @@ export function BinarySearchSimulator({ onContext }: { onContext: (context: Simu
       <p>{frameExplanation(frame)}</p>
     </div>
     <div className="lab-controls">
-      <button type="button" className="btn primary" onClick={() => dispatch({ type: 'start' })}>Start search</button>
-      <button type="button" className="btn" disabled={last} onClick={() => dispatch({ type: 'toggle' })}>{state.playing ? 'Pause' : 'Play'}</button>
+      <button type="button" className={numeric ? "btn" : "btn primary"} disabled={!valid} onClick={() => dispatch({ type: 'start' })}>{numeric ? 'Start step-by-step' : 'Start search'}</button>
+      <button type="button" className="btn" disabled={!valid || last} onClick={() => dispatch({ type: 'toggle' })}>{state.playing ? 'Pause' : 'Play'}</button>
       <button type="button" className="btn" disabled={state.step === 0} onClick={() => dispatch({ type: 'previous' })}>Previous step</button>
-      <button type="button" className="btn" disabled={last} onClick={() => dispatch({ type: 'next' })}>Next step</button>
+      <button type="button" className="btn" disabled={!valid || last} onClick={() => dispatch({ type: 'next' })}>Next step</button>
       <button type="button" className="btn" onClick={() => dispatch({ type: 'reset' })}>Reset</button>
       <label className="lab-speed">Speed <output>{state.speed}×</output>
         <input type="range" aria-label="Animation speed" min="0.5" max="2" step="0.25" value={state.speed}

@@ -8,7 +8,7 @@ Next.js App Router, React, TypeScript, Tailwind CSS, Lucide React; Node.js serve
 - `lib/`: immutable concept notes, deterministic session controller, shared fallback, client transport, and validation.
 - `app/api/tutor/route.ts`: validated POST handler (Node.js runtime); `lib/groq.ts`: Groq adapter, with the dedicated prompt in `lib/tutor-prompt.ts` and output checks in `lib/coaching-guard.ts`. `app/page.tsx`: client workspace; `app/layout.tsx` and `app/globals.css`: shell and styles.
 - `app/api/concept-help/route.ts`: separate validated endpoint that resolves server-owned question contexts and uses the shared Groq adapter. It receives no official practice trace.
-- `lib/binary-search.ts`: deterministic, comparator-based trace generator and playback reducer for the symbolic learning simulator. Concept help may receive a scenario and stage, which the server resolves locally.
+- `lib/binary-search.ts`: deterministic, comparator-based trace generator and playback reducer for the separate numeric and symbolic learning simulator. Concept help may receive a scenario, stage, and optional sandbox target, which the server resolves locally.
 - `tests/`: reducer, assessment, guardrails, fallback and API contract tests.
 - The production build generates a service worker for the public shell and versioned static assets as a matched build. Updated workers wait for existing tabs to close. API responses and learner data stay outside the cache.
 

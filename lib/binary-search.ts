@@ -29,7 +29,17 @@ export function binarySearchTrace<T>(items: readonly T[], compareToTarget: (item
 export const positions = [0, 1, 2, 3, 4, 5, 6] as const;
 export const scenarios = ['present', 'absent'] as const;
 export type SearchScenario = typeof scenarios[number];
-export type SimulationContext = { scenario: SearchScenario; step: number };
+export type SimulationContext = { scenario: SearchScenario; step: number; numericTarget?: number };
+export const sandboxValues = [-8, -3, 0, 2, 7, 14, 21] as const;
+export const defaultSandboxTarget = 2;
+
+export function numericTrace(target: number) {
+  return binarySearchTrace(sandboxValues, value => value - target);
+}
+
+export function simulationTrace(context: SimulationContext) {
+  return context.numericTarget === undefined ? symbolicTrace(context.scenario) : numericTrace(context.numericTarget);
+}
 
 export function symbolicTrace(scenario: SearchScenario) {
   // Compare ordinal positions. No practice values or numeric learner target are used.
@@ -49,16 +59,18 @@ export function frameExplanation(frame: SearchFrame) {
 export const playbackDelay = (speed: number) => Math.round(1150 / speed);
 
 export type Playback = SimulationContext & { playing: boolean; speed: number };
-type Action = { type: 'scenario'; scenario: SearchScenario } | { type: 'speed'; speed: number }
-  | { type: 'start' | 'toggle' | 'next' | 'previous' | 'reset' | 'tick' };
+type Action = { type: 'target'; target: number | undefined } | { type: 'scenario'; scenario: SearchScenario } | { type: 'speed'; speed: number }
+  | { type: 'start' | 'run' | 'toggle' | 'next' | 'previous' | 'reset' | 'tick' };
 
 export const initialPlayback: Playback = { scenario: 'present', step: 0, playing: false, speed: 1 };
 
 export function advancePlayback(state: Playback, action: Action): Playback {
-  const last = symbolicTrace(state.scenario).length - 1;
+  const last = simulationTrace(state).length - 1;
   switch (action.type) {
+    case 'target': return { ...state, numericTarget: action.target, step: 0, playing: false };
     case 'scenario': return { ...state, scenario: action.scenario, step: 0, playing: false };
     case 'speed': return { ...state, speed: Math.min(2, Math.max(0.5, action.speed)) };
+    case 'run': return { ...state, step: 1, playing: last > 1 };
     case 'start': return { ...state, step: 1, playing: false };
     case 'toggle': return state.step === last ? state : { ...state, playing: !state.playing };
     case 'next': return { ...state, step: Math.min(last, state.step + 1), playing: false };
