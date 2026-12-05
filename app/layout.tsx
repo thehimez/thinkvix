@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './concepts.css';
 
 export const metadata: Metadata = {
   title: 'Thinkvix AI — Teach, don’t tell',

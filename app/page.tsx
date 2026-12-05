@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Moon, Sun } from 'lucide-react';
-import { ConceptExplorer, PracticeProblem } from '../components/Practice';
+import { PracticeProblem } from '../components/Practice';
+import { ConceptExplorer } from '../components/ConceptExplorer';
+import { ConceptHelpDrawer, type ConceptDrawer } from '../components/ConceptHelpDrawer';
 import { TutorChat } from '../components/TutorChat';
 import { askTutor, SubmissionGate } from '../lib/client-tutor';
 import { intent } from '../lib/fallback';
@@ -11,10 +13,10 @@ import type { TutorReply } from '../lib/validation';
 
 export default function Home() {
   const [view, setView] = useState<'explore' | 'mentor'>('explore');
-  const [topic, setTopic] = useState(0);
   const [dark, setDark] = useState(false);
   const [run, setRun] = useState(newRun);
   const [answer, setAnswer] = useState('');
+  const [developerRun, setDeveloperRun] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [online, setOnline] = useState(true);
   const [configured, setConfigured] = useState<boolean | null>(null);
@@ -23,6 +25,8 @@ export default function Home() {
   const currentRun = useRef(run);
   const exploreTab = useRef<HTMLButtonElement>(null);
   const mentorTab = useRef<HTMLButtonElement>(null);
+  const conceptDrawer = useRef<ConceptDrawer>(null);
+  const practiceActive = !run.summary && (run.turns.length > 0 || pending !== null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -61,6 +65,7 @@ export default function Home() {
   function reset() {
     gate.reset();
     updateRun(newRun());
+    setDeveloperRun(false);
     setAnswer('');
     setPending(null);
     document.getElementById('reset-run')?.focus();
@@ -96,6 +101,7 @@ export default function Home() {
   }
 
   function navigate(next: typeof view, focus = false) {
+    if (next === 'mentor') conceptDrawer.current?.close();
     setView(next);
     window.scrollTo(0, 0);
     if (focus) (next === 'explore' ? exploreTab : mentorTab).current?.focus();
@@ -126,7 +132,8 @@ export default function Home() {
     </div></header>
     <main className="wrap">
       <section id="explore" role="tabpanel" aria-labelledby="exploreTab" hidden={view !== 'explore'}>
-        <ConceptExplorer topic={topic} onTopic={setTopic} onStart={() => navigate('mentor', true)} />
+        <ConceptExplorer locked={practiceActive} onStart={() => navigate('mentor', true)}
+          onHelp={(topic, selected, auto) => conceptDrawer.current?.open(topic, selected, auto)} />
       </section>
       <section id="mentor" role="tabpanel" aria-labelledby="mentorTab" hidden={view !== 'mentor'}>
         <div className="intro"><div><div className="eyebrow">Guided practice / 01</div>
@@ -134,9 +141,10 @@ export default function Home() {
           <button className="btn" id="reset-run" onClick={reset}>↻ Start new run</button>
         </div>
         <div className="layout"><PracticeProblem />
-          <TutorChat run={run} status={status} connected={connected} pending={pending} answer={answer} setAnswer={setAnswer} submit={submit} reset={reset} />
+          <TutorChat run={run} status={status} connected={connected} developerRun={developerRun} markDeveloperRun={() => setDeveloperRun(true)} pending={pending} answer={answer} setAnswer={setAnswer} submit={submit} reset={reset} />
         </div>
       </section>
     </main>
+    <ConceptHelpDrawer ref={conceptDrawer} locked={practiceActive} />
   </div>;
 }

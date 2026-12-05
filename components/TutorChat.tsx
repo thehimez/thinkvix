@@ -29,6 +29,8 @@ type Props = {
   run: Run;
   status: string;
   connected: boolean;
+  developerRun: boolean;
+  markDeveloperRun: () => void;
   pending: string | null;
   answer: string;
   setAnswer: (answer: string) => void;
@@ -36,7 +38,7 @@ type Props = {
   reset: () => void;
 };
 
-export function TutorChat({ run, status, connected, pending, answer, setAnswer, submit, reset }: Props) {
+export function TutorChat({ run, status, connected, developerRun, markDeveloperRun, pending, answer, setAnswer, submit, reset }: Props) {
   const chat = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const region = useRef<HTMLElement>(null);
@@ -66,7 +68,19 @@ export function TutorChat({ run, status, connected, pending, answer, setAnswer, 
       </Fragment>)}
       {busy && <><Message user text={pending.trim() || '(Empty submission)'} /><Message text="Checking your reasoning…" /></>}
     </div>
-    {run.summary ? <UnderstandingSummary summary={run.summary} reset={reset} /> :
+    {process.env.NODE_ENV === 'development' && <details className="px-5 py-3">
+      <summary>Test scenarios · 5 demo inputs</summary>
+      <p>{developerRun ? 'Developer test run · sample results are simulated.' : 'Local developer tools · selecting a sample fills the input without submitting.'}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {(['Correct answer', 'Partial answer', 'Incorrect answer', 'Off-topic', 'Injection test'] as const).map(label =>
+          <button type="button" key={label} className="btn" disabled={busy || Boolean(run.summary)} onClick={async () => {
+            const { samples } = await import('../tests/fixtures');
+            markDeveloperRun();
+            fill(samples[label]);
+          }}>{label}</button>)}
+      </div>
+    </details>}
+    {run.summary ? <UnderstandingSummary summary={run.summary} developerRun={developerRun} reset={reset} /> :
       <form className="composer" onSubmit={event => { event.preventDefault(); submit(); }}>
         <div className="quick">{Object.entries(quick).map(([label, text]) =>
           <button type="button" key={label} disabled={busy} onClick={() => fill(text)}>{label}</button>)}</div>

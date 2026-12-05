@@ -5,26 +5,31 @@ import { guardedCoaching } from './coaching-guard';
 import { tutorPrompt } from './tutor-prompt';
 import { providerSchema, type TutorRequest } from './validation';
 
-export async function groqAssessment(request: TutorRequest, key: string) {
+export async function groqStructured<T extends z.ZodType>(key: string, name: string, contract: T, prompt: string, input: unknown, maxTokens = 1800) {
   const client = new Groq({ apiKey: key, timeout: 9000, maxRetries: 0 });
-  const schema = z.toJSONSchema(providerSchema);
+  const schema = z.toJSONSchema(contract);
   delete schema.$schema;
   const response = await client.chat.completions.create({
     model: process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-20b',
     messages: [
-      { role: 'system', content: tutorPrompt(request) },
-      { role: 'user', content: JSON.stringify(request) },
+      { role: 'system', content: prompt },
+      { role: 'user', content: JSON.stringify(input) },
     ],
     response_format: {
       type: 'json_schema',
-      json_schema: { name: 'tutor_assessment', strict: true, schema },
+      json_schema: { name, strict: true, schema },
     },
-    max_completion_tokens: 1800,
+    max_completion_tokens: maxTokens,
     reasoning_effort: 'low',
   });
   const choice = response.choices[0];
   if (choice?.finish_reason !== 'stop' || !choice.message.content) throw new Error('Incomplete assessment');
-  const proposal = providerSchema.parse(JSON.parse(choice.message.content));
+  return contract.parse(JSON.parse(choice.message.content));
+}
+
+
+export async function groqAssessment(request: TutorRequest, key: string) {
+  const proposal = await groqStructured(key, 'tutor_assessment', providerSchema, tutorPrompt(request), request);
   const { verdict, gap, questionFocus, nextFocus } = proposal;
   const learnerQuote = proposal.learnerQuote.trim().slice(0, 120);
   // A too-long text field is omitted by the coaching guard without discarding a valid assessment.

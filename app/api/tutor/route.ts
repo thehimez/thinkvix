@@ -1,3 +1,4 @@
+import { noStore, readSameOriginJson } from '../../../lib/server-json';
 import { intent, localAssessment } from '../../../lib/fallback';
 import { groqAssessment } from '../../../lib/groq';
 import { requestSchema, type TutorReply } from '../../../lib/validation';
@@ -7,7 +8,7 @@ export const maxDuration = 15;
 const maxBodyBytes = 24000;
 const maxConcurrentProviderCalls = 6;
 let activeProviderCalls = 0;
-const headers = { 'Cache-Control': 'no-store' };
+const headers = noStore;
 const key = () => process.env.GROQ_API_KEY?.trim();
 const invalid = (status = 400) => Response.json({ error: 'Invalid tutoring request' }, { status, headers });
 
@@ -16,42 +17,9 @@ export function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!request.headers.get('content-type')?.startsWith('application/json')) return invalid(415);
-  const origin = request.headers.get('origin');
-  if (origin) {
-    const url = new URL(request.url);
-    const host = request.headers.get('host');
-    const scheme = request.headers.get('x-forwarded-proto') === 'https' ? 'https:' : url.protocol;
-    if (origin !== url.origin && (!host || origin !== `${scheme}//${host}`)) return invalid(403);
-  }
-
-  if (request.headers.get('sec-fetch-site') === 'cross-site') return invalid(403);
-  if (Number(request.headers.get('content-length')) > maxBodyBytes) return invalid(413);
-  const reader = request.body?.getReader();
-  if (!reader) return invalid();
-  const decoder = new TextDecoder();
-  let body = '';
-  let bytes = 0;
-  try {
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      bytes += value.byteLength;
-      if (bytes > maxBodyBytes) {
-        await reader.cancel().catch(() => {});
-        return invalid(413);
-      }
-      body += decoder.decode(value, { stream: true });
-    }
-    body += decoder.decode();
-  } catch {
-    return invalid();
-  } finally {
-    reader.releaseLock();
-  }
-  let data: unknown;
-  try { data = JSON.parse(body); } catch { return invalid(); }
-  const parsed = requestSchema.safeParse(data);
+  const body = await readSameOriginJson(request, maxBodyBytes);
+  if ('status' in body) return invalid(body.status);
+  const parsed = requestSchema.safeParse(body.data);
   if (!parsed.success || intent(parsed.data.attempt) === 'solution') return invalid();
 
   const input = parsed.data;

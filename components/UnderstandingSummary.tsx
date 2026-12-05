@@ -27,10 +27,10 @@ function SolutionVisualizer() {
   </>;
 }
 
-export function UnderstandingSummary({ summary, reset }: { summary: NonNullable<Run['summary']>; reset: () => void }) {
+export function UnderstandingSummary({ summary, developerRun, reset }: { summary: NonNullable<Run['summary']>; developerRun: boolean; reset: () => void }) {
   return <section className="result" aria-labelledby="run-result">
-    <div className="eyebrow">Understanding summary</div><h2 id="run-result" tabIndex={-1}>{summary.label}</h2>
-    <p className="muted">{summary.evidence}</p>
+    <div className="eyebrow">{developerRun ? 'Simulated test outcome' : 'Understanding summary'}</div><h2 id="run-result" tabIndex={-1}>{summary.label}</h2>
+    <p className="muted">{developerRun ? 'This run used a developer fixture. The outcome is for testing.' : summary.evidence}</p>
     {summary.reveal && <SolutionVisualizer />}
     <div className="next"><h3>One next step</h3><p className="muted">{summary.recommendation}</p></div>
     <button className="btn primary" onClick={reset}>Start new run →</button>
