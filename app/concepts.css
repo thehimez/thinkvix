@@ -86,6 +86,9 @@
 .lab-metrics > div { padding: .5rem; border: 1px solid var(--line); border-radius: 8px; }
 .lab-metrics span { display: block; font-size: .75rem; color: var(--muted); }
 .lab-metrics strong { display: block; margin-top: .15rem; font-size: .92rem; }
+.lab-status[data-outcome="absent"] { background: #fef2f2; border-color: #e9a8ae; color: #991b1b; }
+.dark .lab-status[data-outcome="absent"] { background: #422329; border-color: #ad606c; color: #fecdd3; }
+.lab-status[data-outcome="absent"] span { color: inherit; }
 .lab-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1vw, 9px); height: 160px; padding-bottom: 22px; }
 .lab-column { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
 .lab-bar { display: grid; align-content: end; justify-items: center; min-height: 33px; padding: .2rem 0; border: 1px solid var(--line); border-radius: 6px 6px 2px 2px; font-weight: 750; transition: background-color .18s; }

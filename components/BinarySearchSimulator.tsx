@@ -69,7 +69,12 @@ export function BinarySearchSimulator({ onContext }: { onContext: (context: Simu
       <div><span>Target key</span><strong>{numeric ? state.numericTarget ?? '—' : state.scenario === 'present' ? 'B' : 'Between E and F'}</strong></div>
       <div><span>Current value</span><strong>{frame.mid === null ? '—' : numeric ? sandboxValues[frame.mid] : String.fromCharCode(65 + frame.mid)}</strong></div>
       <div><span>Comparisons</span><strong>{frame.comparisons}</strong></div>
-      <div><span>Status</span><strong>{frame.outcome === 'ready' ? 'Ready' : frame.outcome === 'found' ? `Found at index ${frame.mid}` : frame.outcome === 'absent' ? 'Absent' : 'Comparing'}</strong></div>
+      <div className="lab-status" data-outcome={frame.outcome} role="status">
+        <span>Status</span>
+        <strong>{frame.outcome === 'ready' ? 'Ready' : frame.outcome === 'found' ? `Found at index ${frame.mid}`
+          : frame.outcome === 'absent' ? numeric ? `${state.numericTarget} not found` : 'Key not found'
+          : 'Comparing'}</strong>
+      </div>
     </div>
     {numeric && <p className="muted lab-scroll-note">Scroll the chart sideways to see all {sandboxValues.length} values.</p>}
     <div className={numeric ? 'lab-chart-viewport is-dense' : 'lab-chart-viewport'} ref={chart}
